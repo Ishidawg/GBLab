@@ -8,7 +8,6 @@ const UINT8 walk_enemy[] = {3, 0, 1, 2};
 
 typedef struct {
   INT8 vy;
-  INT8 vx;
 } CUSTOM_DATA;
 
 void START() {
@@ -16,7 +15,6 @@ void START() {
   // ptr data = This.custom_data (CUSTOM_DATA*)
   CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
   data->vy = 1;
-  data->vx = 1;
 }
 
 void UPDATE() {
