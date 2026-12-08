@@ -1,4 +1,5 @@
 #include "Banks/SetAutoBank.h"
+#include "Sound.h"
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 
@@ -22,6 +23,8 @@ void UPDATE() {
 
   if (TranslateSprite(THIS, 0, data->vy << delta_time)) {
     data->vy = -data->vy;
+    // PlayFx(CHANNEL_4, 4, 0x0c, 0x41, 0x30, 0xc0);
+    PlayFx(CHANNEL_4, 4, 0x0c, 0x41, 0x30, 0xc0);
   }
 
   SetSpriteAnim(THIS, walk_enemy, 10);

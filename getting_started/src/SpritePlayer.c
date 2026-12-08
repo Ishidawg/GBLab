@@ -1,5 +1,6 @@
 #include "Banks/SetAutoBank.h"
 #include "Keys.h"
+#include "Sound.h"
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 
@@ -46,6 +47,7 @@ void UPDATE() {
     if (spr->type == SpriteEnemyHorizontal ||
         spr->type == SpriteEnemyVertical) {
       if (CheckCollision(THIS, spr)) {
+        PlayFx(CHANNEL_1, 18, 0x4f, 0xc7, 0xf3, 0x73, 0x86);
         SetState(StateGame);
       }
     }

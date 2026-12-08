@@ -5,8 +5,7 @@
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 
-DECLARE_MUSIC(template);
-
+DECLARE_MUSIC(music);
 IMPORT_MAP(map);
 
 UINT8 collision_tiles[] = {1, 0};
@@ -14,7 +13,7 @@ UINT8 collision_tiles[] = {1, 0};
 void START() {
   scroll_target = SpriteManagerAdd(SpritePlayer, 32, 100);
   InitScroll(BANK(map), &map, collision_tiles, 0);
-  PlayMusic(template, 1);
+  PlayMusic(music, 1);
 }
 
 void UPDATE() {}
