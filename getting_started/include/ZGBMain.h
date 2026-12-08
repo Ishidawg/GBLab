@@ -7,8 +7,8 @@
 
 #define SPRITES                                                                \
   _SPRITE_DMG(SpritePlayer, player)                                            \
-  _SPRITE_DMG(SpriteEnemy, enemy)                                              \
-  _SPRITE_DMG(SpriteEnemyFloor, enemy_floor)                                   \
+  _SPRITE_DMG(SpriteEnemyVertical, enemy_vertical)                             \
+  _SPRITE_DMG(SpriteEnemyHorizontal, enemy_horizontal)                         \
   SPRITE_DEF_END
 
 #include "ZGBMain_Init.h"
