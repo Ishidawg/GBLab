@@ -1,24 +1,26 @@
 #include "Banks/SetAutoBank.h"
 #include "Keys.h"
+#include "Scroll.h"
 #include "Sound.h"
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 #include <stdbool.h>
 
+#define HEIGHT_UNITS -10
 #define GRAVITY 1
 #define JUMP_SPEED 6
-#define MAX_FALL_SPEED 20
+#define MAX_FALL_SPEED 1
 
 typedef struct {
   INT8 vx;
   INT8 vy;
+  INT8 life;
 } CUSTOM_DATA;
 
 // How many sprites, Actual sprites
 // {0, 1}
 const UINT8 idle_player[] = {1, 0};
 const UINT8 walk_player[] = {2, 1, 2};
-bool is_jumping = false;
 UINT8 jump_speed = JUMP_SPEED;
 bool on_ground = false;
 
@@ -60,9 +62,19 @@ void PlayerMovement() {
 void START() {
   CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
   *data = (CUSTOM_DATA){0};
+  data->life = 3;
+}
+
+// TODO: undertand 1 : 2
+void UpdateHudLife() {
+  CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
+  for (UINT8 i = 0; i < 3; i++) {
+    UPDATE_HUD_TILE(16 + i, 0, i < data->life ? 1 : 2);
+  }
 }
 
 void UPDATE() {
+  CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
   UINT8 i;
   Sprite *spr;
 
@@ -73,7 +85,13 @@ void UPDATE() {
         spr->type == SpriteEnemyVertical) {
       if (CheckCollision(THIS, spr)) {
         PlayFx(CHANNEL_1, 18, 0x4f, 0xc7, 0xf3, 0x73, 0x86);
-        SetState(StateGame);
+
+        SpriteManagerRemove(i);
+        data->life -= 1;
+        UpdateHudLife();
+        if (!data->life) {
+          SetState(StateGame);
+        }
       }
     }
   }
