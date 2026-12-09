@@ -5,11 +5,10 @@
 #include "ZGBMain.h"
 #include <stdbool.h>
 
-#define H 32
-#define T 2
-#define SPEED 10 // unused
-#define GRAVITY (H / (2 * T << 4))
-#define JUMP_SPEED ((2 * H * GRAVITY) * (2 * H * GRAVITY))
+#define HEIGTH_UNITS 32
+#define GRAVITY 1
+#define JUMP_SPEED 4
+#define MAX_FALL_SPEED 6
 
 // typedef struct {
 //   INT8 vx;
@@ -21,11 +20,11 @@
 const UINT8 idle_player[] = {1, 0};
 const UINT8 walk_player[] = {2, 1, 2};
 bool is_jumping = false;
-UINT8 gravity = GRAVITY;
 UINT8 jump_speed = JUMP_SPEED;
 
-// UINT8 gravity = H / (2 * (T << 4));
-// UINT8 jump_speed = (2 * H * gravity) * (2 * H * gravity);
+// TODO: CREATE A CUSTOM_DATA STRUCTURE
+UINT8 vy = 0;
+bool on_ground = false;
 
 // f(x) = ax^2 + bx + c
 // f(x) = vertical position (y)
@@ -36,18 +35,20 @@ UINT8 jump_speed = JUMP_SPEED;
 // y = -0.5g * t^2 + b * t
 
 // delta_time will be 0 if the frame rate is about 60fps, otherwise 1
-void PlayerMovement(delta_time) {
-  if (TranslateSprite(THIS, 0, 1 << delta_time) && !is_jumping &&
-      KEY_PRESSED(J_UP)) {
-    TranslateSprite(THIS, 0, jump_speed << delta_time);
-    is_jumping = true;
-  } else if (TranslateSprite(THIS, 0, 1 << delta_time) && is_jumping) {
-    is_jumping = false;
+void PlayerMovement() {
+  if (vy < MAX_FALL_SPEED) {
+    vy += GRAVITY;
   }
 
-  if (KEY_PRESSED(J_DOWN)) {
-    TranslateSprite(THIS, 0, 1 << delta_time);
-    SetSpriteAnim(THIS, walk_player, 10);
+  if (TranslateSprite(THIS, 0, vy << delta_time)) {
+    on_ground = vy > 0;
+    vy = 0;
+  } else {
+    on_ground = false;
+  }
+
+  if (KEY_TICKED(J_UP) && on_ground) {
+    vy = -jump_speed;
   }
   if (KEY_PRESSED(J_LEFT)) {
     TranslateSprite(THIS, -1 << delta_time, 0);
@@ -62,15 +63,13 @@ void PlayerMovement(delta_time) {
   }
 }
 
-void START() {
-  // CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
-}
+void START() {}
 
 void UPDATE() {
   UINT8 i;
   Sprite *spr;
 
-  PlayerMovement(delta_time);
+  PlayerMovement();
 
   SPRITEMANAGER_ITERATE(i, spr) {
     if (spr->type == SpriteEnemyHorizontal ||
