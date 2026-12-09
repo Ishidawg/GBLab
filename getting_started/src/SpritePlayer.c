@@ -5,44 +5,29 @@
 #include "ZGBMain.h"
 #include <stdbool.h>
 
-#define H 32
-#define T 2
-#define SPEED 10 // unused
-#define GRAVITY (H / (2 * T << 4))
-#define JUMP_SPEED ((2 * H * GRAVITY) * (2 * H * GRAVITY))
+#define GRAVITY 1
+#define JUMP_SPEED 6
+#define MAX_FALL 4
 
-// typedef struct {
-//   INT8 vx;
-//   INT8 vy;
-// } CUSTOM_DATA;
-
-// How many sprites, Actual sprites
-// {0, 1}
 const UINT8 idle_player[] = {1, 0};
 const UINT8 walk_player[] = {2, 1, 2};
-bool is_jumping = false;
-UINT8 gravity = GRAVITY;
-UINT8 jump_speed = JUMP_SPEED;
+INT8 vy = 0;
+bool on_ground = false;
 
-// UINT8 gravity = H / (2 * (T << 4));
-// UINT8 jump_speed = (2 * H * gravity) * (2 * H * gravity);
+void PlayerMovement(UINT8 delta_time) {
+  if (vy < MAX_FALL) {
+    vy += GRAVITY;
+  }
 
-// f(x) = ax^2 + bx + c
-// f(x) = vertical position (y)
-// x    = time since jump start
-// a    = gravity (needs to be negative to be downwards)
-// b    = velocity (needs to be positive to be upwards)
+  if (TranslateSprite(THIS, 0, vy << delta_time)) {
+    on_ground = vy > 0;
+    vy = 0;
+  } else {
+    on_ground = false;
+  }
 
-// y = -0.5g * t^2 + b * t
-
-// delta_time will be 0 if the frame rate is about 60fps, otherwise 1
-void PlayerMovement(delta_time) {
-  if (TranslateSprite(THIS, 0, 1 << delta_time) && !is_jumping &&
-      KEY_PRESSED(J_UP)) {
-    TranslateSprite(THIS, 0, jump_speed << delta_time);
-    is_jumping = true;
-  } else if (TranslateSprite(THIS, 0, 1 << delta_time) && is_jumping) {
-    is_jumping = false;
+  if (on_ground && KEY_TICKED(J_UP)) {
+    vy = -JUMP_SPEED;
   }
 
   if (KEY_PRESSED(J_DOWN)) {
@@ -62,9 +47,7 @@ void PlayerMovement(delta_time) {
   }
 }
 
-void START() {
-  // CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
-}
+void START() {}
 
 void UPDATE() {
   UINT8 i;
