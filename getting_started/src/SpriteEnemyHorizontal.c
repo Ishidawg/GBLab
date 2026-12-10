@@ -14,7 +14,7 @@ void START() {
   // "Transform the value of This.custom_data to *CUSTOM_DATA"
   // ptr data = This.custom_data (CUSTOM_DATA*)
   CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
-  data->vx = 1;
+  data->vx = 2;
 }
 
 void UPDATE() {

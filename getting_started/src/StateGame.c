@@ -12,7 +12,7 @@ IMPORT_MAP(hud);
 UINT8 collision_tiles[] = {1, 0};
 
 void START() {
-  scroll_target = SpriteManagerAdd(SpritePlayer, 32, 100);
+  scroll_target = SpriteManagerAdd(SpritePlayer, 32, 92);
   InitScroll(BANK(map), &map, collision_tiles, 0);
   PlayMusic(music, 1);
 
